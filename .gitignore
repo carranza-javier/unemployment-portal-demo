@@ -1,0 +1,17 @@
+# Angular
+unemployment-portal-angular-demo/node_modules/
+unemployment-portal-angular-demo/dist/
+unemployment-portal-angular-demo/.angular/
+
+# Spring Boot
+unemployment-portal-backend/target/
+unemployment-portal-backend/uploads/
+unemployment-portal-backend/.mvn/
+unemployment-portal-backend/mvnw
+unemployment-portal-backend/mvnw.cmd
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+*.log
