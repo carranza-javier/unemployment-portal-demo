@@ -1,0 +1,293 @@
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      
+      <h2 class="text-center mb-4">Monthly Unemployment Report</h2>
+      
+      <form [formGroup]="reportForm" (ngSubmit)="onSubmit()">
+        
+        <!-- APPLICANT DATA -->
+        <div class="card mb-4">
+          <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Applicant Information</h5>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="fullName" class="form-label">Full Name *</label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="fullName"
+                  formControlName="fullName"
+                  [class.is-invalid]="reportForm.get('fullName')?.invalid && reportForm.get('fullName')?.touched">
+                <div class="invalid-feedback">Full name is required</div>
+              </div>
+              
+              <div class="col-md-6 mb-3">
+                <label for="avsNumber" class="form-label">AVS Number *</label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="avsNumber"
+                  formControlName="avsNumber"
+                  placeholder="756.XXXX.XXXX.XX"
+                  [class.is-invalid]="reportForm.get('avsNumber')?.invalid && reportForm.get('avsNumber')?.touched">
+                <div class="invalid-feedback">AVS number is required</div>
+              </div>
+            </div>
+            
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="email" class="form-label">Email *</label>
+                <input 
+                  type="email" 
+                  class="form-control" 
+                  id="email"
+                  formControlName="email"
+                  [class.is-invalid]="reportForm.get('email')?.invalid && reportForm.get('email')?.touched">
+                <div class="invalid-feedback">
+                  <span *ngIf="reportForm.get('email')?.errors?.['required']">Email is required</span>
+                  <span *ngIf="reportForm.get('email')?.errors?.['email']">Invalid email format</span>
+                </div>
+              </div>
+              
+              <div class="col-md-6 mb-3">
+                <label for="phone" class="form-label">Phone *</label>
+                <input 
+                  type="tel" 
+                  class="form-control" 
+                  id="phone"
+                  formControlName="phone"
+                  placeholder="+41 XX XXX XX XX"
+                  [class.is-invalid]="reportForm.get('phone')?.invalid && reportForm.get('phone')?.touched">
+                <div class="invalid-feedback">Phone is required</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- REPORTING PERIOD -->
+        <div class="card mb-4">
+          <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Reporting Period</h5>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="reportMonth" class="form-label">Report Month *</label>
+                <input 
+                  type="month" 
+                  class="form-control" 
+                  id="reportMonth"
+                  formControlName="reportMonth"
+                  [class.is-invalid]="reportForm.get('reportMonth')?.invalid && reportForm.get('reportMonth')?.touched">
+                <div class="invalid-feedback">Report month is required</div>
+              </div>
+              
+              <div class="col-md-6 mb-3">
+                <label for="applicationsCount" class="form-label">Applications Submitted *</label>
+                <input 
+                  type="number" 
+                  class="form-control" 
+                  id="applicationsCount"
+                  formControlName="applicationsCount"
+                  min="1"
+                  [class.is-invalid]="reportForm.get('applicationsCount')?.invalid && reportForm.get('applicationsCount')?.touched">
+                <div class="invalid-feedback">At least 1 application is required</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- COMPANIES CONTACTED -->
+        <div class="card mb-4">
+          <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Companies Contacted</h5>
+          </div>
+          <div class="card-body">
+            <div formArrayName="companies">
+              <div *ngFor="let company of companies.controls; let i = index" [formGroupName]="i" class="mb-3 p-3 border rounded">
+                <div class="row align-items-end">
+                  <div class="col-md-4 mb-2">
+                    <label class="form-label">Company Name *</label>
+                    <input 
+                      type="text" 
+                      class="form-control" 
+                      formControlName="companyName"
+                      [class.is-invalid]="company.get('companyName')?.invalid && company.get('companyName')?.touched">
+                  </div>
+                  
+                  <div class="col-md-3 mb-2">
+                    <label class="form-label">Contact Date *</label>
+                    <input 
+                      type="date" 
+                      class="form-control" 
+                      formControlName="contactDate"
+                      [class.is-invalid]="company.get('contactDate')?.invalid && company.get('contactDate')?.touched">
+                  </div>
+                  
+                  <div class="col-md-3 mb-2">
+                    <label class="form-label">Contact Type *</label>
+                    <select 
+                      class="form-select" 
+                      formControlName="contactType">
+                      <option *ngFor="let type of contactTypes" [value]="type">{{ type }}</option>
+                    </select>
+                  </div>
+                  
+                  <div class="col-md-2 mb-2">
+                    <button 
+                      type="button" 
+                      class="btn btn-danger btn-sm w-100" 
+                      (click)="removeCompany(i)"
+                      [disabled]="companies.length === 1">
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <button 
+              type="button" 
+              class="btn btn-secondary" 
+              (click)="addCompany()">
+              + Add Company
+            </button>
+          </div>
+        </div>
+        
+        <!-- AVAILABILITY -->
+        <div class="card mb-4">
+          <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Availability</h5>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label">Were you available for work the entire month? *</label>
+              <div class="form-check">
+                <input 
+                  class="form-check-input" 
+                  type="radio" 
+                  formControlName="availableFullMonth"
+                  [value]="true"
+                  id="availableYes">
+                <label class="form-check-label" for="availableYes">
+                  Yes
+                </label>
+              </div>
+              <div class="form-check">
+                <input 
+                  class="form-check-input" 
+                  type="radio" 
+                  formControlName="availableFullMonth"
+                  [value]="false"
+                  id="availableNo">
+                <label class="form-check-label" for="availableNo">
+                  No
+                </label>
+              </div>
+            </div>
+            
+            <div class="mb-3" *ngIf="!isAvailable">
+              <label for="unavailabilityReason" class="form-label">Please explain the reason *</label>
+              <textarea 
+                class="form-control" 
+                id="unavailabilityReason"
+                formControlName="unavailabilityReason"
+                rows="3"></textarea>
+            </div>
+          </div>
+        </div>
+        
+        <!-- DOCUMENTATION -->
+        <div class="card mb-4">
+          <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Documentation</h5>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label for="fileUpload" class="form-label">Upload Documents (PDF/Images) *</label>
+              <input 
+                type="file" 
+                class="form-control" 
+                id="fileUpload"
+                (change)="onFileSelected($event)"
+                multiple
+                accept=".pdf,.jpg,.jpeg,.png">
+              <small class="text-muted">Upload application letters, interview confirmations, etc.</small>
+            </div>
+            
+            <div *ngIf="selectedFiles.length > 0" class="mt-3">
+              <h6>Selected Files:</h6>
+              <ul class="list-group">
+                <li class="list-group-item d-flex justify-content-between align-items-center" *ngFor="let file of selectedFiles; let i = index">
+                  <span>{{ file.name }} ({{ (file.size / 1024).toFixed(2) }} KB)</span>
+                  <button 
+                    type="button" 
+                    class="btn btn-sm btn-danger" 
+                    (click)="removeFile(i)">
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        
+        <!-- ADDITIONAL COMMENTS -->
+        <div class="card mb-4">
+          <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Additional Comments</h5>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label for="additionalComments" class="form-label">Additional Observations (Optional)</label>
+              <textarea 
+                class="form-control" 
+                id="additionalComments"
+                formControlName="additionalComments"
+                rows="4"
+                placeholder="Any additional information you'd like to provide..."></textarea>
+            </div>
+          </div>
+        </div>
+        
+        <!-- CONFIRMATION -->
+        <div class="card mb-4">
+          <div class="card-body">
+            <div class="form-check mb-3">
+              <input 
+                class="form-check-input" 
+                type="checkbox" 
+                id="confirmationChecked"
+                formControlName="confirmationChecked">
+              <label class="form-check-label" for="confirmationChecked">
+                I confirm that the information provided is accurate and complete *
+              </label>
+            </div>
+            
+            <div class="d-grid gap-2">
+              <button 
+                type="submit" 
+                class="btn btn-primary btn-lg"
+                [disabled]="!reportForm.valid || selectedFiles.length === 0 || isSubmitting">
+                <span *ngIf="!isSubmitting">Submit Report</span>
+                <span *ngIf="isSubmitting">Submitting...</span>
+              </button>
+            </div>
+            
+            <div *ngIf="submitMessage" class="alert mt-3" 
+                 [class.alert-success]="submitMessage.includes('successfully')"
+                 [class.alert-danger]="submitMessage.includes('Error')"
+                 [class.alert-warning]="submitMessage.includes('Please')">
+              {{ submitMessage }}
+            </div>
+          </div>
+        </div>
+        
+      </form>
+      
+    </div>
+  </div>
+</div>
